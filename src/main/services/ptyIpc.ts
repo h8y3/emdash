@@ -1310,7 +1310,10 @@ export function registerPtyIpc(): void {
           proc = directProc;
         } else {
           const provider = getProvider(providerId as ProviderId);
-          if (!provider?.cli) {
+          // terminalOnly providers with autoStartCommand spawn a plain shell;
+          // the renderer injects the autoStartCommand as keystrokes after startup.
+          const isAutoStartProvider = provider?.terminalOnly && provider?.autoStartCommand;
+          if (!isAutoStartProvider && !provider?.cli) {
             return { ok: false, error: `CLI path not found for provider: ${providerId}` };
           }
           if (!shellSetup && !tmux)
@@ -1318,11 +1321,11 @@ export function registerPtyIpc(): void {
           proc = await startPty({
             id,
             cwd,
-            shell: provider.cli,
+            shell: isAutoStartProvider ? undefined : provider!.cli,
             cols,
             rows,
-            autoApprove,
-            initialPrompt,
+            autoApprove: isAutoStartProvider ? undefined : autoApprove,
+            initialPrompt: isAutoStartProvider ? undefined : initialPrompt,
             env,
             skipResume: !resume,
             shellSetup,

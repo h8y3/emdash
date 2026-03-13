@@ -270,6 +270,7 @@ export const PROVIDERS: ProviderDefinition[] = [
     installCommand: 'acli rovodev auth login',
     commands: ['rovodev', 'acli'],
     versionArgs: ['--version'],
+    cli: 'rovodev',
     autoApproveFlag: '--yolo',
     autoStartCommand: 'acli rovodev run',
     icon: 'atlassian.png',
